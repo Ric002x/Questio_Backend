@@ -1,3 +1,5 @@
+from activities.utils import transfer_activity
+from setup.utils import get_guest_id
 from users.models import User
 from users.serializers import UserSerializer
 from rest_framework.views import APIView
@@ -15,6 +17,8 @@ class APIRegisterView(APIView):
     permission_classes = [AllowAny]
 
     def post(self, request):
+        guest_id = get_guest_id(request)
+
         data = UserRegisterValidator(data=request.data).validate()
 
         user = User.objects.create(
@@ -23,16 +27,22 @@ class APIRegisterView(APIView):
             password=make_password(data["password"])
         )
 
-        return Response(
-            {"user": UserSerializer(user).data},
-            status=201
-        )
+        transfer_activity(guest_id, user)
+
+        access_token = RefreshToken.for_user(user).access_token
+
+        return Response({
+            "user": UserSerializer(user).data,
+            "access_token": str(access_token)
+        }, status=201)
 
 
 class APILoginView(APIView):
     permission_classes = [AllowAny]
 
     def post(self, request):
+        guest_id = get_guest_id(request)
+
         email = request.data.get("email", "")
         password = request.data.get("password", "")
 
@@ -46,6 +56,8 @@ class APILoginView(APIView):
         if not user or not check_password(password, user.password):
             raise AuthenticationFailed("Credenciais inválidas")
 
+        transfer_activity(guest_id, user)
+
         access_token = RefreshToken.for_user(user).access_token
 
         return Response({
@@ -58,9 +70,7 @@ class APIUserMeView(APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
-        return Response({
-            "user": UserSerializer(request.user).data
-        })
+        return Response(UserSerializer(request.user).data)
 
     def put(self, request):
         data = UserUpdateValidator(

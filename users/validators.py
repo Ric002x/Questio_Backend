@@ -10,9 +10,9 @@ class UserValidatorBase:
         self.errors = {}
         self.user = user
 
-    def set_error(self, field: str, message: str, code="invalid"):
+    def set_error(self, field: str, detail: str, code="invalid"):
         self.errors.setdefault(field, {
-            "message": message,
+            "detail": detail,
             "code": code
         })
 
@@ -22,7 +22,7 @@ class UserValidatorBase:
         if not regex.match(senha):
             self.set_error(
                 field="password",
-                message="A senha deve contar pelo menos 8 caracteres, ' \
+                detail="A senha deve contar pelo menos 8 caracteres, ' \
                     'incluindo letras maiúsculas e números"
             )
 
@@ -32,14 +32,14 @@ class UserValidatorBase:
         if not name:
             self.set_error(
                 field="name",
-                message="Esse campo é obrigatório",
+                detail="Esse campo é obrigatório",
                 code="required"
             )
 
-        if len(name) < 5:
+        if len(name) < 4:
             self.set_error(
                 field="name",
-                message="É necessário um mínimo de 5 caracteres"
+                detail="É necessário um mínimo de 5 caracteres"
             )
 
         return name
@@ -51,7 +51,7 @@ class UserValidatorBase:
         if not email:
             self.set_error(
                 field="email",
-                message="Esse campo é obrigatório",
+                detail="Esse campo é obrigatório",
                 code="required"
             )
             return
@@ -59,7 +59,7 @@ class UserValidatorBase:
         if not re.match(email_regex, email):
             self.set_error(
                 field="email",
-                message="Formato de email inválido",
+                detail="Formato de email inválido",
                 code="invalid"
             )
             return
@@ -68,15 +68,14 @@ class UserValidatorBase:
                 email=email).exclude(pk=self.user.pk).exists():
             self.set_error(
                 field='email',
-                message='Este email já está cadastrado.',
+                detail='Este email já está cadastrado 1.',
                 code='unique'
             )
-            return
 
-        if User.objects.filter(email=email).exists():
+        if not self.user and User.objects.filter(email=email).exists():
             self.set_error(
                 field="email",
-                message="Este email já está cadastrado",
+                detail="Este email já está cadastrado",
                 code="unique"
             )
 
@@ -99,7 +98,7 @@ class UserRegisterValidator(UserValidatorBase):
         if password and confirm_password and password != confirm_password:
             self.set_error(
                 field="confirm_password",
-                message="As senhas precisam ser iguais"
+                detail="As senhas precisam ser iguais"
             )
 
     def validate_password(self, *args, **kwargs):
@@ -109,7 +108,7 @@ class UserRegisterValidator(UserValidatorBase):
         if not password:
             self.set_error(
                 field="password",
-                message="Esse campo é obrigatório",
+                detail="Esse campo é obrigatório",
                 code="required"
             )
         else:
@@ -118,7 +117,7 @@ class UserRegisterValidator(UserValidatorBase):
         if not confirm_password:
             self.set_error(
                 field="confirm_password",
-                message="Esse campo é obrigatório",
+                detail="Esse campo é obrigatório",
                 code="required"
             )
             return
@@ -153,7 +152,7 @@ class UserUpdatePasswordValidator(UserValidatorBase):
         if password and confirm_password and password != confirm_password:
             self.set_error(
                 field="confirm_password",
-                message="As senhas precisam ser iguais"
+                detail="As senhas precisam ser iguais"
             )
 
     def validate_password(self, *args, **kwargs):
@@ -167,7 +166,7 @@ class UserUpdatePasswordValidator(UserValidatorBase):
         if not old_password:
             self.set_error(
                 field="old_password",
-                message="Esse campo é obrigatório",
+                detail="Esse campo é obrigatório",
                 code="required"
             )
 
@@ -176,14 +175,14 @@ class UserUpdatePasswordValidator(UserValidatorBase):
         if not user or not check_password(old_password, user.password):
             self.set_error(
                 field="old_password",
-                message="A senha não condiz com a anterior",
+                detail="A senha não condiz com a anterior",
                 code="invalid"
             )
 
         if not password:
             self.set_error(
                 field="password",
-                message="Esse campo é obrigatório",
+                detail="Esse campo é obrigatório",
                 code="required"
             )
         else:
@@ -192,7 +191,7 @@ class UserUpdatePasswordValidator(UserValidatorBase):
         if not confirm_password:
             self.set_error(
                 field="confirm_password",
-                message="Esse campo é obrigatório",
+                detail="Esse campo é obrigatório",
                 code="required"
             )
             return
