@@ -7,7 +7,18 @@ class Activity(models.Model):
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
-        related_name="activities"
+        related_name="activities",
+        null=True,
+        blank=True
+    )
+    guest_id = models.UUIDField(
+        null=True,
+        blank=True,
+        db_index=True
+    )
+    document = models.TextField(
+        null=True,
+        blank=True
     )
     content = models.JSONField()
     created_at = models.DateTimeField(auto_now_add=True)

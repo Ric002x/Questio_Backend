@@ -89,10 +89,15 @@ class APIActivityDocCreateTest(APITestCase):
         self.activity = {
             'activity': {
                 'title': 'Atividade sobre Aquecimento Global',
+                "subject": "Ciências",
+                "school_grade": {
+                    "grade": 8,
+                    "level": "F"
+                },
                 'questions': [
                     {
                         'question_id': 1,
-                        'tipo': 'objetiva',
+                        'type': 'objetiva',
                         'question': 'Qual é a principal causa apontada pela comunidade científica para o aquecimento global nas últimas décadas?',  # noqa: 501
                         'options': [
                             {'key': 1, 'text': 'Aumento de gases de efeito estufa na atmosfera devido a atividades humanas.'},  # noqa: 501
@@ -100,10 +105,10 @@ class APIActivityDocCreateTest(APITestCase):
                             {'key': 3, 'text': 'Redução da radiação solar que chega diretamente à superfície da Terra.'},  # noqa: 501
                             {'key': 4, 'text': 'Diminuição expressiva na emissão de dióxido de carbono pelas indústrias.'}  # noqa: 501
                         ],
-                        'answer': 'Aumento de gases de efeito estufa na atmosfera devido a atividades humanas.'},  # noqa: 501
+                        'answer': 1},  # noqa: 501
                     {
                         'question_id': 2,
-                        'tipo': 'subjetiva',
+                        'type': 'subjetiva',
                         'question': 'Explique duas consequências ambientais decorrentes do aquecimento global para o planeta.',  # noqa: 501
                         'lines': 5,
                         'answer': 'Espera-se que o aluno cite consequências como o derretimento das geleiras e calotas polares, a elevação do nível médio dos oceanos, a intensificação de eventos climáticos extremos (como secas prolongadas, tempestades e ondas de calor) e ameaças à biodiversidade e aos ecossistemas terrestres e marinhos.'  # noqa: 501
