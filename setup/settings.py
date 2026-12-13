@@ -11,28 +11,38 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
 from datetime import timedelta
+import os
 from pathlib import Path
+from dotenv import load_dotenv
+
+
+load_dotenv()
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
-
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-=a7!pio+8iijytl48j*f97tb&ol4hgy!i+#!5ucf1d%@v$yfok'  # noqa: E501
+SECRET_KEY = os.environ.get("SECRET_KEY", "insecure")
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = bool(os.environ.get("DEBUG", default=1))
 
-ALLOWED_HOSTS: list[str] = []
+# ALLOWED_HOSTS = os.getenv("DJANGO_ALLOWED_HOSTS", "127.0.0.1").split(',')
+ALLOWED_HOSTS: list[str] = ["*"]
 
-CURRENT_URL = "http://127.0.0.1:8000"
+CURRENT_URL = os.getenv("CURRENT_URL", "http://127.0.0.1:8000")
 
 CORS_ALLOWED_ORIGINS: list[str] = [
-    "http://localhost:3000"
+    "http://127.0.0.1:3000",
+    "http://localhost:3000",
 ]
+
+CORS_ALLOW_CREDENTIALS = True
+# SESSION_COOKIE_SAMESITE = "None"
+# SESSION_COOKIE_SECURE = True
 
 # Application definition
 
@@ -47,11 +57,13 @@ INSTALLED_APPS = [
     'rest_framework',
     'users',
     'activities',
+    'corsheaders',
 ]
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
+    'corsheaders.middleware.CorsMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
@@ -84,8 +96,14 @@ WSGI_APPLICATION = 'setup.wsgi.application'
 
 DATABASES = {
     'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+        'ENGINE': 'django.db.backends.{}'.format(
+            os.getenv("DATABASE_ENGINE", "sqlite3")
+        ),
+        'NAME': os.getenv("DATABASE_NAME", "db.sqlite3"),
+        'USER': os.getenv("DATABASE_USERNAME", "myprojectuser"),
+        'PASSWORD': os.getenv("DATABASE_PASSWORD", "password"),
+        'HOST': os.getenv("DATABASE_HOST", "127.0.0.1"),
+        'PORT': os.getenv("DATABASE_PORT", 5432),
     }
 }
 
@@ -129,6 +147,8 @@ USE_TZ = True
 
 STATIC_URL = 'static/'
 
+MEDIA_URL = "/media/"
+MEDIA_ROOT = BASE_DIR / "media"
 
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
