@@ -30,14 +30,14 @@ SECRET_KEY = os.environ.get("SECRET_KEY", "insecure")
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = bool(os.environ.get("DEBUG", default=1))
 
-# ALLOWED_HOSTS = os.getenv("DJANGO_ALLOWED_HOSTS", "127.0.0.1").split(',')
-ALLOWED_HOSTS: list[str] = ["*"]
+ALLOWED_HOSTS = os.getenv("DJANGO_ALLOWED_HOSTS", "127.0.0.1").split(',')
 
 CURRENT_URL = os.getenv("CURRENT_URL", "http://127.0.0.1:8000")
 
 CORS_ALLOWED_ORIGINS: list[str] = [
     "http://127.0.0.1:3000",
     "http://localhost:3000",
+    os.getenv("CORS_ALLOWED_ORIGIN", "")
 ]
 
 CORS_ALLOW_CREDENTIALS = True
