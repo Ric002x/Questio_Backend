@@ -166,3 +166,5 @@ cython_debug/
 /media
 /media/*
 .pytest_cache
+deploy-files/
+Dockerfile
